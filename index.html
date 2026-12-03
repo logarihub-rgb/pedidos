@@ -54,6 +54,14 @@ h2.mh{display:flex;align-items:center;gap:10px}
 .bar .tt{flex:1}.bar .tt b{display:block;font-size:18px}.bar .tt small{color:var(--mut);font-size:13px}
 .btn{border:0;border-radius:14px;min-height:50px;padding:0 20px;font-weight:700;background:var(--gold);color:var(--gold-ink);width:auto}
 .btn.full{width:100%;margin-top:12px}.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ag label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.ag input{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:17px;color:var(--ink);color-scheme:dark;width:100%}
+.agl{margin:6px 0 0;font-size:14px;color:var(--mut)}.agl b{color:var(--gold)}.sinc{color:var(--gold)}
+.nf{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.nfa{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}.nfa span{font:700 11px var(--fb);color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:2px 6px}
+.nfa em{flex:1;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nfa button{width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:22px}
+label.btn{display:inline-flex;align-items:center;cursor:pointer}
+.btn.perigo{background:var(--bad);color:#1a0d09}
 .btn.can{color:var(--bad)}
 .btn:disabled{opacity:.45}
 .opt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
@@ -109,7 +117,7 @@ const P={
   const lgPeca=(modelo,hex,sz,extra)=>{const k=lgPecaKey(modelo),claro=lum(hex)>.55,fill=hex||'#3a3226';
     const st=claro?'#a8977a':'rgb(255 255 255/.72)',dob=claro?'rgb(0 0 0/.18)':'rgb(255 255 255/.22)';
     return `<span class="lg-ic${extra?' '+extra:''}" style="width:${sz||28}px;height:${sz||28}px" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="${fill}" stroke="${st}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${P[k].replace(/class="dob"/g,`fill="none" stroke="${dob}" stroke-width="1.3"`).replace(/class="fio"/g,`fill="none" stroke="${st}" stroke-width="1.3"`).replace(/class="bt"/g,`fill="${claro?'#a8977a':'#e8cf8f'}" stroke="none"`)}</g></svg></span>`};
-let S={tab:'pedir',cat:null,q:{},ped:null,ent:'retirada',obs:'',erro:'',pin:localStorage.getItem('pd_pin')||'',adm:null};
+let S={dia:'',hora:'',tab:'pedir',cat:null,q:{},ped:null,ent:'retirada',obs:'',erro:'',pin:localStorage.getItem('pd_pin')||'',adm:null};
 async function call(action,p={}){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action},p))});const j=await r.json();if(!j.ok)throw new Error(j.erro||'Erro');return j}
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 /* ---------- Pix copia e cola (BR Code) ---------- */
@@ -128,14 +136,17 @@ function vPedir(){const C=S.cat;if(!C)return'<p class="load">Carregando as peça
 function desenhaBar(){const b=$('#bar');if(S.tab!=='pedir'||!S.cat||K===''){b.innerHTML='';return}const n=total();b.innerHTML=`<div class="bar"><div class="in"><div class="tt"><b>${R(n*S.cat.preco)}</b><small>${N(n)} peça${n===1?'':'s'}</small></div><button class="btn" ${n?'':'disabled'} onclick="revisar()">Revisar pedido</button></div></div>`}
 function revisar(){const C=S.cat,it=C.itens.filter(x=>S.q[x.sku]);const n=total();
  $('#sh').innerHTML=`<div class="sheet" onclick="if(event.target===this)fechar()"><div role="dialog" aria-label="Revisar pedido"><h2 style="margin-top:0">Seu pedido</h2>
- <div class="card">${it.map(x=>`<div class="row"><span>${esc(x.modelo)} · ${esc(x.cor)} · ${esc(x.tam.slice(0,2))}</span><b>${N(S.q[x.sku])}</b></div>`).join('')}<div class="row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>${N(n)} peças × ${R(C.preco)}</span><b style="color:var(--gold)">${R(n*C.preco)}</b></div></div>
+ <div class="card">${it.map(x=>`<div class="row"><span>${esc(x.modelo)} · ${esc(x.cor)} · ${esc(x.tam.slice(0,2))}</span><b>${N(S.q[x.sku])}</b></div>`).join('')}<div class="row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>${N(n)} peça${n===1?'':'s'} × ${R(C.preco)}</span><b style="color:var(--gold)">${R(n*C.preco)}</b></div></div>
  <h2>Como vai receber?</h2><div class="opt"><button class="${S.ent==='retirada'?'on':''}" aria-pressed="${S.ent==='retirada'}" onclick="S.ent='retirada';revisar()"><b>Retirada</b><small>Eu busco na Logari</small></button><button class="${S.ent==='uber'?'on':''}" aria-pressed="${S.ent==='uber'}" onclick="S.ent='uber';revisar()"><b>Uber ou 99</b><small>Eu chamo o motorista</small></button></div>
+ <h2>${S.ent==='uber'?'Quando o motorista vem?':'Quando você vem buscar?'}</h2><div class="ag"><label><span>Dia</span><input type="date" id="dia" min="${hojeISO()}" value="${S.dia}" onchange="S.dia=this.value"></label><label><span>Horário</span><input type="time" id="hora" step="900" value="${S.hora}" onchange="S.hora=this.value"></label></div><p class="mut" style="margin:6px 0 14px">Opcional. Se deixar em branco, a gente combina pelo WhatsApp.</p>
  <label class="mut" for="obs">Observação (opcional)</label><textarea id="obs" oninput="S.obs=this.value">${esc(S.obs)}</textarea>
  ${S.erro?`<p class="err" role="alert">${esc(S.erro)}</p>`:''}
  <button class="btn full" id="env" onclick="enviar()">Enviar pedido · ${R(n*C.preco)}</button><button class="btn sec full" onclick="fechar()">Voltar</button></div></div>`}
+const hojeISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+function agTxt(a){if(!a)return'';const d=new Date(a.slice(0,10)+'T12:00');return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','')+' às '+a.slice(11,16)}
 function fechar(){$('#sh').innerHTML='';S.erro=''}
-async function enviar(){const b=$('#env');b.disabled=true;b.textContent='Enviando…';try{const it=Object.entries(S.q).map(([sku,q])=>({sku,q}));const r=await call('cli_pedido',{k:K,itens:it,entrega:S.ent,obs:S.obs});
-  S.q={};S.obs='';S.erro='';localStorage.removeItem('pd_q');fechar();S.tab='meus';await carregarMeus();render();mostrarPix({id:r.id,total:r.total});
+async function enviar(){const b=$('#env');b.disabled=true;b.textContent='Enviando…';try{const it=Object.entries(S.q).map(([sku,q])=>({sku,q}));if(!!S.dia!==!!S.hora){S.erro='Escolha o dia e o horário, ou deixe os dois em branco.';revisar();return}const r=await call('cli_pedido',{k:K,itens:it,entrega:S.ent,obs:S.obs,agenda:S.dia&&S.hora?S.dia+'T'+S.hora:''});
+  S.q={};S.obs='';S.dia='';S.hora='';S.erro='';localStorage.removeItem('pd_q');fechar();S.tab='meus';await carregarMeus();render();mostrarPix({id:r.id,total:r.total});
  }catch(e){S.erro=e.message;revisar();carregarCat()}}
 function mostrarPix(p){const C=S.cat||{},code=pixCode(C.cfg,p.total,p.id);
  $('#sh').innerHTML=`<div class="sheet" onclick="if(event.target===this)fechar()"><div role="dialog" aria-label="Pagamento"><h2 style="margin-top:0">Pedido ${esc(p.id)}</h2><p class="mut">Valor para pagar no Pix</p><p class="big">${R(p.total)}</p>
@@ -143,6 +154,10 @@ function mostrarPix(p){const C=S.cat||{},code=pixCode(C.cfg,p.total,p.id);
  <button class="btn sec full" onclick="paguei('${p.id}')">Já paguei</button><button class="btn sec full" onclick="fechar()">Fechar</button></div></div>`}
 function pedeCancelar(id){$('#sh').innerHTML=`<div class="sheet" onclick="if(event.target===this)fechar()"><div role="alertdialog" aria-label="Cancelar pedido"><h2 style="margin-top:0">Cancelar o pedido ${esc(id)}?</h2><p class="mut">As peças voltam para a vitrine. Se mudar de ideia, é só fazer um pedido novo.</p><button class="btn full" style="background:var(--bad);color:#1a0d09" id="cbt" onclick="cancelar('${esc(id)}')">Sim, cancelar pedido</button><button class="btn sec full" onclick="fechar()">Manter pedido</button></div></div>`}
 async function cancelar(id){const b=$('#cbt');b.disabled=true;b.textContent='Cancelando…';try{await call('cli_cancelar',{k:K,id});fechar();toast('Pedido cancelado');await carregarMeus();carregarCat();render()}catch(e){fechar();toast(e.message)}}
+function folha(titulo,txt,btn,fn,perigo){$('#sh').innerHTML=`<div class="sheet" onclick="if(event.target===this)fechar()"><div role="alertdialog" aria-label="${esc(titulo)}"><h2 style="margin-top:0">${esc(titulo)}</h2><p class="mut">${esc(txt)}</p><button class="btn full${perigo?' perigo':''}" id="fbt">${esc(btn)}</button><button class="btn sec full" onclick="fechar()">Voltar</button></div></div>`;$('#fbt').onclick=fn}
+function pedeApagar(id,adm){folha('Apagar o pedido '+id+'?','Ele some da lista. Isso não dá para desfazer.','Apagar',()=>apagar(id,adm),1)}
+async function apagar(id,adm){fechar();const L=adm?S.adm.pedidos:S.ped,i=L.findIndex(x=>x.id===id),bk=L[i];if(i>=0)L.splice(i,1);render();
+ try{await call(adm?'adm_apagar':'cli_apagar',adm?{pin:S.pin,id}:{k:K,id});toast('Pedido apagado')}catch(e){if(bk)L.splice(i,0,bk);render();toast(e.message)}}
 async function paguei(id){try{await call('cli_paguei',{k:K,id});fechar();toast('Avisamos a Logari. Assim que o Pix cair, o pedido anda.');await carregarMeus();render()}catch(e){toast(e.message)}}
 const PASSOS=['Pedido','Pago','Separando','Pronto','Entregue'];
 function passo(st){return{'Aguardando pagamento':0,'Pagamento informado':0,'Pago':1,'Separando':2,'Pronto':3,'Entregue':4}[st]??0}
@@ -151,25 +166,57 @@ function vMeus(){const L=S.ped;if(!L)return'<p class="load">Carregando seus pedi
  let msg='';if(p.status==='Aguardando pagamento')msg=`<button class="btn full" onclick='mostrarPix(${JSON.stringify({id:p.id,total:p.total})})'>Pagar com Pix · ${R(p.total)}</button><button class="btn sec full can" onclick="pedeCancelar('${esc(p.id)}')">Cancelar pedido</button>`;
  else if(p.status==='Pagamento informado')msg='<p class="mut">Pix informado. Estamos conferindo o pagamento.</p>';
  else if(p.status==='Pronto')msg=p.entrega==='Uber/99'?`<p><b>Pedido pronto!</b> Pode chamar o Uber ou 99 para buscar em:</p><p class="mut">${esc(C.cfg.endereco||'endereço da Logari')}</p>${C.cfg.endereco?`<button class="btn sec full" onclick="copiar(${JSON.stringify(C.cfg.endereco).replace(/"/g,'&quot;')},'Endereço copiado')">Copiar endereço</button>`:''}`:`<p><b>Pedido pronto!</b> Pode vir buscar em:</p><p class="mut">${esc(C.cfg.endereco||'endereço da Logari')}</p>`;
- return`<div class="card"><div class="row"><b>${esc(p.id)}</b><span class="pill ${can?'bad':p.status==='Entregue'?'ok':''}">${esc(p.status)}</span></div><p class="mut" style="margin:2px 0 0">${d.toLocaleDateString('pt-BR')} · ${N(p.pecas)} peças · ${R(p.total)} · ${esc(p.entrega)}</p>
+ return`<div class="card"><div class="row"><b>${esc(p.id)}</b><span class="pill ${can?'bad':p.status==='Entregue'?'ok':''}">${esc(p.status)}</span></div><p class="mut" style="margin:2px 0 0">${d.toLocaleDateString('pt-BR')} · ${N(p.pecas)} peças · ${R(p.total)} · ${esc(p.entrega)}</p>${p.agenda&&!can?`<p class="agl">${p.entrega==='Uber/99'?'Motorista':'Retirada'}: <b>${agTxt(p.agenda)}</b></p>`:''}
  ${can?'':`<div class="trail" role="list" aria-label="Andamento do pedido">${PASSOS.map((n,i)=>`<div role="listitem" class="${i<k||(i===k&&p.status!=='Aguardando pagamento'&&p.status!=='Pagamento informado')||p.status==='Entregue'?'done':i===k?'now':''}"><i>${i<k||p.status==='Entregue'?'✓':i+1}</i>${n}</div>`).join('')}</div>`}
- <details><summary class="mut" style="cursor:pointer;min-height:32px">Ver peças</summary>${p.itens.map(x=>`<div class="row"><span>${esc(x.modelo)} · ${esc(x.cor)} · ${esc(String(x.tam).slice(0,2))}</span><span>${N(x.q)}</span></div>`).join('')}</details>${msg}</div>`}).join('')}
+ <details><summary class="mut" style="cursor:pointer;min-height:32px">Ver peças</summary>${p.itens.map(x=>`<div class="row"><span>${esc(x.modelo)} · ${esc(x.cor)} · ${esc(String(x.tam).slice(0,2))}</span><span>${N(x.q)}</span></div>`).join('')}</details>${msg}${can?`<button class="btn sec full can" onclick="pedeApagar('${esc(p.id)}',0)">Apagar pedido</button>`:''}</div>`}).join('')}
 async function carregarCat(){try{S.cat=await call('cli_catalogo',{k:K});const ok=new Set(S.cat.itens.map(x=>x.sku));Object.keys(S.q).forEach(s=>{if(!ok.has(s))delete S.q[s]})}catch(e){S.cat=null;S.fatal=e.message}render()}
 async function carregarMeus(){try{S.ped=(await call('cli_meus',{k:K})).pedidos}catch(e){S.ped=[]}}
 /* ---------- dono ---------- */
 async function admEntrar(){const p=$('#pin').value.trim();if(!p)return;try{const r=await call('adm_pedidos',{pin:p});S.pin=p;localStorage.setItem('pd_pin',p);S.adm=r;render()}catch(e){toast(e.message)}}
 async function admCarregar(){try{S.adm=await call('adm_pedidos',{pin:S.pin})}catch(e){if(/dono|PIN|tentativas/i.test(e.message)){S.pin='';localStorage.removeItem('pd_pin')}toast(e.message)}render()}
-async function admSt(id,st){if(st==='Entregue'&&!confirmar('Marcar como Entregue? As peças entram como venda no estoque.'))return;if(st==='Cancelado'&&!confirmar('Cancelar este pedido? As peças voltam a ficar disponíveis.'))return;
- try{await call('adm_status',{pin:S.pin,id,status:st});toast('Pedido '+st.toLowerCase());admCarregar()}catch(e){toast(e.message)}}
-function confirmar(t){return window.confirm(t)}
+function admSt(id,st){if(st==='Entregue')return folha('Marcar como entregue?','As peças entram como venda de atacado no estoque.','Marcar entregue',()=>{fechar();admMuda(id,st)});
+ if(st==='Cancelado')return folha('Cancelar o pedido '+id+'?','As peças voltam para a vitrine da cliente.','Cancelar pedido',()=>{fechar();admMuda(id,st)},1);admMuda(id,st)}
+async function admMuda(id,st){const p=S.adm.pedidos.find(x=>x.id===id);if(!p)return;const old=p.status;p.status=st;p.sinc=1;render();
+ try{await call('adm_status',{pin:S.pin,id,status:st});p.sinc=0;render();toast('Pedido '+st.toLowerCase())}catch(e){p.status=old;p.sinc=0;render();toast('Não salvou: '+e.message)}}
 const PROX={'Aguardando pagamento':['Pago'],'Pagamento informado':['Pago'],'Pago':['Separando'],'Separando':['Pronto'],'Pronto':['Entregue']};
 function vAdm(){if(!S.pin||!S.adm)return`<div class="card"><h2 style="margin-top:0">Pedidos dos clientes</h2><p class="mut">Entre com o seu PIN do Estoque.</p><input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN"><button class="btn full" onclick="admEntrar()">Entrar</button></div>`;
  const L=S.adm.pedidos,ab=L.filter(p=>!/Entregue|Cancelado/.test(p.status));
- const card=p=>`<div class="card adm"><div class="row"><b>${esc(p.cli)} · ${esc(p.id)}</b><span class="pill ${p.status==='Cancelado'?'bad':p.status==='Entregue'?'ok':''}">${esc(p.status)}</span></div><p class="mut" style="margin:2px 0 6px">${new Date(p.data).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${N(p.pecas)} peças · ${R(p.total)} · ${esc(p.entrega)}</p>
+ const card=p=>`<div class="card adm"><div class="row"><b>${esc(p.cli)} · ${esc(p.id)}</b><span class="pill ${p.status==='Cancelado'?'bad':p.status==='Entregue'?'ok':''}">${esc(p.status)}</span></div><p class="mut" style="margin:2px 0 6px">${new Date(p.data).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${N(p.pecas)} peças · ${R(p.total)} · ${esc(p.entrega)}${p.sinc?' · <span class="sinc">salvando…</span>':''}</p>${p.agenda?`<p class="agl">${p.entrega==='Uber/99'?'Motorista':'Retirada'}: <b>${agTxt(p.agenda)}</b></p>`:''}
  ${p.itens.map(x=>`<div class="row"><span>${esc(x.modelo)} · ${esc(x.cor)} · ${esc(String(x.tam).slice(0,2))}</span><b>${N(x.q)}</b></div>`).join('')}${p.obs?`<p class="mut">Obs.: ${esc(p.obs)}</p>`:''}
- ${/Entregue|Cancelado/.test(p.status)?'':`<div class="acts" style="margin-top:8px">${(PROX[p.status]||[]).map(s=>`<button class="btn" onclick="admSt('${p.id}','${s}')">Marcar ${s.toLowerCase()}</button>`).join('')}<button class="btn sec" onclick="admSt('${p.id}','Cancelado')">Cancelar</button></div>`}</div>`;
+ <div class="acts" style="margin-top:8px">${p.status==='Cancelado'?`<button class="btn sec can" onclick="pedeApagar('${p.id}',1)">Apagar pedido</button>`:`${(PROX[p.status]||[]).map(s=>`<button class="btn" onclick="admSt('${p.id}','${s}')">Marcar ${s.toLowerCase()}</button>`).join('')}<button class="btn sec" onclick="nota('${p.id}')">Nota do pedido</button>${p.status==='Entregue'?'':`<button class="btn sec can" onclick="admSt('${p.id}','Cancelado')">Cancelar pedido</button>`}`}</div>${p.status==='Cancelado'?'':vNf(p)}</div>`;
  return`<div class="row" style="align-items:center"><h2 style="margin:0">Em aberto <span class="pill">${ab.length}</span></h2><button class="btn sec" style="min-height:44px" onclick="admCarregar()">Atualizar</button></div>${ab.map(card).join('')||'<p class="empty">Nenhum pedido em aberto.</p>'}
  <h2>Últimos finalizados</h2>${L.filter(p=>/Entregue|Cancelado/.test(p.status)).slice(0,15).map(card).join('')||'<p class="empty">Nada ainda.</p>'}`}
+/* ---------- NF-e de verdade (anexada pelo dono) ---------- */
+function vNf(p){const L=p.nf||[];return`<div class="nf"><div class="row" style="align-items:center"><b>NF-e</b>${p.nfCarr?'<span class="sinc">enviando arquivo…</span>':''}</div>
+ ${L.length?L.map(a=>`<div class="nfa"><span>${/xml/i.test(a.tipo+a.nome)?'XML':'PDF'}</span><em>${esc(a.nome)}</em><button aria-label="Remover ${esc(a.nome)}" onclick="nfRemover('${p.id}','${a.id}')">×</button></div>`).join(''):'<p class="mut" style="margin:4px 0 8px">Emita a nota no seu emissor e anexe aqui o PDF (DANFE) e o XML.</p>'}
+ <div class="acts"><label class="btn sec">Anexar NF-e<input type="file" accept="application/pdf,.pdf,.xml,text/xml,application/xml" multiple hidden onchange="nfAnexar('${p.id}',this)"></label>${L.length?`<button class="btn" onclick="nfEnviar('${p.id}')">Enviar NF-e</button>`:''}</div></div>`}
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+async function nfAnexar(id,inp){const p=S.adm.pedidos.find(x=>x.id===id),fs=[...inp.files];inp.value='';if(!p||!fs.length)return;p.nfCarr=1;render();
+ try{for(const f of fs){if(f.size>10e6)throw new Error(f.name+' passa de 10 MB');const r=await call('adm_nf_anexar',{pin:S.pin,id,nome:f.name,tipo:f.type||(/\.xml$/i.test(f.name)?'text/xml':'application/pdf'),b64:await b64(f)});p.nf=r.nf}toast('NF-e anexada')}catch(e){toast(e.message)}p.nfCarr=0;render()}
+async function nfRemover(id,arq){folha('Remover este arquivo?','Ele sai do pedido e vai para a lixeira do Drive.','Remover',async()=>{fechar();const p=S.adm.pedidos.find(x=>x.id===id);try{const r=await call('adm_nf_remover',{pin:S.pin,id,arq});p.nf=r.nf;render();toast('Arquivo removido')}catch(e){toast(e.message)}},1)}
+async function nfEnviar(id){const p=S.adm.pedidos.find(x=>x.id===id);if(!p||!(p.nf||[]).length)return;toast('Preparando a NF-e…');
+ try{const fs=[];for(const a of p.nf){p._nfc=p._nfc||{};if(!p._nfc[a.id]){const r=await call('adm_nf_baixar',{pin:S.pin,id,arq:a.id});const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);p._nfc[a.id]=new File([u],r.nome,{type:r.tipo})}fs.push(p._nfc[a.id])}
+  if(navigator.canShare&&navigator.canShare({files:fs}))await navigator.share({files:fs,title:'NF-e '+p.id});
+  else fs.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()})
+ }catch(e){if(e.name!=='AbortError')toast(e.message)}}
+/* ---------- nota do pedido (PDF) ---------- */
+let jsp=null;function carregaPDF(){return jsp||(jsp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>ok(window.jspdf.jsPDF);s.onerror=()=>{jsp=null;no(new Error('Sem internet para gerar a nota'))};document.head.appendChild(s)}))}
+async function nota(id){const p=S.adm.pedidos.find(x=>x.id===id);if(!p)return;toast('Gerando a nota…');
+ try{const J=await carregaPDF(),d=new J({unit:'mm',format:'a5'}),W=148,un=p.pecas?p.total/p.pecas:0;let y=16;
+  d.setFillColor(15,14,13);d.rect(0,0,W,30,'F');d.setTextColor(212,171,95);d.setFont('helvetica','bold');d.setFontSize(20);d.text('LOGARI',12,y+2);
+  d.setFontSize(9);d.setFont('helvetica','normal');d.setTextColor(239,231,214);d.text('Nota do pedido',12,y+9);d.text(p.id,W-12,y+2,{align:'right'});d.text(new Date(p.data).toLocaleDateString('pt-BR'),W-12,y+9,{align:'right'});
+  y=40;d.setTextColor(30,30,30);d.setFontSize(10);const lin=(a,b)=>{d.setFont('helvetica','bold');d.text(a,12,y);d.setFont('helvetica','normal');d.text(b,42,y);y+=6};
+  lin('Cliente',p.cli);lin('Entrega',p.entrega+(p.agenda?' · '+agTxt(p.agenda):''));lin('Status',p.status);
+  y+=4;d.setFillColor(240,236,228);d.rect(10,y-5,W-20,8,'F');d.setFont('helvetica','bold');d.setFontSize(9);d.text('Peça',12,y);d.text('Qtd',96,y,{align:'right'});d.text('Unit.',114,y,{align:'right'});d.text('Total',W-12,y,{align:'right'});y+=8;d.setFont('helvetica','normal');
+  p.itens.forEach(x=>{if(y>185){d.addPage();y=16}d.text(`${x.modelo} · ${x.cor} · ${String(x.tam)}`,12,y);d.text(N(x.q),96,y,{align:'right'});d.text(R(un),114,y,{align:'right'});d.text(R(un*x.q),W-12,y,{align:'right'});d.setDrawColor(225);d.line(10,y+2.5,W-10,y+2.5);y+=7});
+  y+=3;d.setFont('helvetica','bold');d.setFontSize(12);d.text(`${N(p.pecas)} peças`,12,y);d.text(R(p.total),W-12,y,{align:'right'});
+  y+=10;d.setFontSize(9);d.setFont('helvetica','normal');d.setTextColor(90);const C=S.adm.cfg||{};
+  if(C.pix){d.text(`Pix: ${C.pix}${C.pixNome?' · '+C.pixNome:''}`,12,y);y+=5}
+  d.text('Documento sem valor fiscal.',12,y);
+  const nome=`Nota ${p.id} - ${p.cli}.pdf`,f=new File([d.output('blob')],nome,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:nome});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ }catch(e){if(e.name!=='AbortError')toast(e.message)}}
 /* ---------- tela ---------- */
 function render(){const a=$('#app');
  if(!K){a.innerHTML=`<header><img src="icon-192.png?v=1" alt=""><div><h1>Logari</h1><p>Pedidos de clientes</p></div></header>${vAdm()}`;desenhaBar();return}
