@@ -54,6 +54,7 @@ h2.mh{display:flex;align-items:center;gap:10px}
 .bar .tt{flex:1}.bar .tt b{display:block;font-size:18px}.bar .tt small{color:var(--mut);font-size:13px}
 .btn{border:0;border-radius:14px;min-height:50px;padding:0 20px;font-weight:700;background:var(--gold);color:var(--gold-ink);width:auto}
 .btn.full{width:100%;margin-top:12px}.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.can{color:var(--bad)}
 .btn:disabled{opacity:.45}
 .opt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .opt button{min-height:72px;border-radius:14px;border:1px solid var(--line);background:var(--card2);text-align:left;padding:10px 14px}
@@ -140,12 +141,14 @@ function mostrarPix(p){const C=S.cat||{},code=pixCode(C.cfg,p.total,p.id);
  $('#sh').innerHTML=`<div class="sheet" onclick="if(event.target===this)fechar()"><div role="dialog" aria-label="Pagamento"><h2 style="margin-top:0">Pedido ${esc(p.id)}</h2><p class="mut">Valor para pagar no Pix</p><p class="big">${R(p.total)}</p>
  ${code?`<p class="mut">Pix copia e cola</p><div class="pix">${esc(code)}</div><button class="btn full" onclick="copiar('${code}','Código Pix copiado')">Copiar código Pix</button>${C.cfg.pix?`<p class="mut" style="margin-top:10px">Ou use a chave: <b style="color:var(--ink)">${esc(C.cfg.pix)}</b>${C.cfg.pixNome?' · '+esc(C.cfg.pixNome):''}</p>`:''}`:`<p class="mut">A Logari vai te mandar a chave Pix pelo WhatsApp.</p>`}
  <button class="btn sec full" onclick="paguei('${p.id}')">Já paguei</button><button class="btn sec full" onclick="fechar()">Fechar</button></div></div>`}
+function pedeCancelar(id){$('#sh').innerHTML=`<div class="sheet" onclick="if(event.target===this)fechar()"><div role="alertdialog" aria-label="Cancelar pedido"><h2 style="margin-top:0">Cancelar o pedido ${esc(id)}?</h2><p class="mut">As peças voltam para a vitrine. Se mudar de ideia, é só fazer um pedido novo.</p><button class="btn full" style="background:var(--bad);color:#1a0d09" id="cbt" onclick="cancelar('${esc(id)}')">Sim, cancelar pedido</button><button class="btn sec full" onclick="fechar()">Manter pedido</button></div></div>`}
+async function cancelar(id){const b=$('#cbt');b.disabled=true;b.textContent='Cancelando…';try{await call('cli_cancelar',{k:K,id});fechar();toast('Pedido cancelado');await carregarMeus();carregarCat();render()}catch(e){fechar();toast(e.message)}}
 async function paguei(id){try{await call('cli_paguei',{k:K,id});fechar();toast('Avisamos a Logari. Assim que o Pix cair, o pedido anda.');await carregarMeus();render()}catch(e){toast(e.message)}}
 const PASSOS=['Pedido','Pago','Separando','Pronto','Entregue'];
 function passo(st){return{'Aguardando pagamento':0,'Pagamento informado':0,'Pago':1,'Separando':2,'Pronto':3,'Entregue':4}[st]??0}
 function vMeus(){const L=S.ped;if(!L)return'<p class="load">Carregando seus pedidos…</p>';if(!L.length)return'<p class="empty">Você ainda não fez pedidos por aqui.</p>';const C=S.cat||{cfg:{}};
  return L.map(p=>{const k=passo(p.status),can=p.status==='Cancelado';const d=new Date(p.data);
- let msg='';if(p.status==='Aguardando pagamento')msg=`<button class="btn full" onclick='mostrarPix(${JSON.stringify({id:p.id,total:p.total})})'>Pagar com Pix · ${R(p.total)}</button>`;
+ let msg='';if(p.status==='Aguardando pagamento')msg=`<button class="btn full" onclick='mostrarPix(${JSON.stringify({id:p.id,total:p.total})})'>Pagar com Pix · ${R(p.total)}</button><button class="btn sec full can" onclick="pedeCancelar('${esc(p.id)}')">Cancelar pedido</button>`;
  else if(p.status==='Pagamento informado')msg='<p class="mut">Pix informado. Estamos conferindo o pagamento.</p>';
  else if(p.status==='Pronto')msg=p.entrega==='Uber/99'?`<p><b>Pedido pronto!</b> Pode chamar o Uber ou 99 para buscar em:</p><p class="mut">${esc(C.cfg.endereco||'endereço da Logari')}</p>${C.cfg.endereco?`<button class="btn sec full" onclick="copiar(${JSON.stringify(C.cfg.endereco).replace(/"/g,'&quot;')},'Endereço copiado')">Copiar endereço</button>`:''}`:`<p><b>Pedido pronto!</b> Pode vir buscar em:</p><p class="mut">${esc(C.cfg.endereco||'endereço da Logari')}</p>`;
  return`<div class="card"><div class="row"><b>${esc(p.id)}</b><span class="pill ${can?'bad':p.status==='Entregue'?'ok':''}">${esc(p.status)}</span></div><p class="mut" style="margin:2px 0 0">${d.toLocaleDateString('pt-BR')} · ${N(p.pecas)} peças · ${R(p.total)} · ${esc(p.entrega)}</p>
