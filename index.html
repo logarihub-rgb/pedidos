@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logari · Pedidos</title>
+<meta name="theme-color" content="#0f0e0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Logari">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png?v=1">
+<link rel="apple-touch-icon" href="apple-touch.png?v=1">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>(function(){try{var q=new URLSearchParams(location.search),k=q.get('k');if(k)localStorage.setItem('pd_k',k);else k=localStorage.getItem('pd_k');
+var b=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');var m={name:'Logari · Pedidos',short_name:'Logari',start_url:b+(k?'?k='+encodeURIComponent(k):''),scope:b,display:'standalone',background_color:'#0f0e0d',theme_color:'#0f0e0d',
+icons:[{src:b+'icon-192.png?v=1',sizes:'192x192',type:'image/png'},{src:b+'icon-512.png?v=1',sizes:'512x512',type:'image/png'},{src:b+'icon-maskable-512.png?v=1',sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+document.querySelectorAll('link[rel=manifest]').forEach(function(l){l.remove()});var l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(e){}})();</script>
+<style>
+:root{--bg:#0f0e0d;--card:#1a1815;--card2:#221f1b;--ink:#efe7d6;--mut:#a59a85;--line:#2e2a24;--gold:#d4ab5f;--gold-ink:#15120e;--ok:#8fbf6a;--warn:#e2b04f;--bad:#e5806a;
+--fd:"Playfair Display",Georgia,serif;--fb:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(120% 60% at 50% -10%,#2a2217 0%,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.45 var(--fb);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+header img{width:44px;height:44px;border-radius:12px}
+header h1{font:700 24px/1.1 var(--fd);margin:0}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font-weight:600;min-height:44px;border-radius:10px}
+.seg button.on{background:var(--card2);color:var(--gold)}
+h2{font:700 20px/1.2 var(--fd);margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.it{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.it b{font-weight:600}.it small{display:block;color:var(--mut);font-size:13px}
+.st{display:flex;align-items:center;gap:6px}
+.st button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:22px;line-height:1}
+.st input{width:54px;height:44px;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:17px}
+.st input.tem{border-color:var(--gold);color:var(--gold)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;border:1px solid #fff3}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(20,18,15,.88);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px);border-top:1px solid var(--line)}
+.bar .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .tt{flex:1}.bar .tt b{display:block;font-size:18px}.bar .tt small{color:var(--mut);font-size:13px}
+.btn{border:0;border-radius:14px;min-height:50px;padding:0 20px;font-weight:700;background:var(--gold);color:var(--gold-ink);width:auto}
+.btn.full{width:100%;margin-top:12px}.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.opt button{min-height:72px;border-radius:14px;border:1px solid var(--line);background:var(--card2);text-align:left;padding:10px 14px}
+.opt button b{display:block}.opt button small{color:var(--mut);font-size:13px}
+.opt button.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+textarea{width:100%;min-height:70px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px 12px}
+.pix{background:var(--bg);border:1px dashed var(--gold);border-radius:12px;padding:10px 12px;font:13px/1.35 ui-monospace,Menlo,monospace;word-break:break-all;color:var(--mut)}
+.big{font:700 30px/1.1 var(--fd);color:var(--gold);margin:4px 0}
+.mut{color:var(--mut);font-size:14px}.err{color:var(--bad);font-weight:600}
+.trail{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:14px 0 6px}
+.trail div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;position:relative;font-size:12px;color:var(--mut)}
+.trail div:not(:last-child)::after{content:"";position:absolute;top:13px;left:calc(50% + 15px);right:calc(-50% + 15px);height:3px;border-radius:2px;background:var(--line)}
+.trail div.done:not(:last-child)::after{background:var(--gold)}
+.trail i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;border:2px solid var(--line);background:var(--card)}
+.trail .done i{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.trail .now i{border-color:var(--gold);color:var(--gold)}.trail .done,.trail .now{color:var(--ink)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--card2);color:var(--gold)}
+.pill.ok{color:var(--ok)}.pill.bad{color:var(--bad)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:3px 0}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20}
+.sheet{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet>div{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+.load{color:var(--mut);text-align:center;padding:40px 0}
+.adm .it{align-items:flex-start;flex-direction:column;gap:6px;padding:10px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{min-height:44px;padding:0 14px;font-size:14px}
+input.pin{width:100%;height:54px;border-radius:14px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:22px;letter-spacing:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="load">Carregando…</p></div>
+<div id="bar"></div><div id="sh"></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbxjWT6DQ8x0DDpiM90QPeMKbzM9Na9yrV9I9Bj7ushiWNXoiAdPK_FuQ59IovZHwVpDEw/exec';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),N=v=>(+v||0).toLocaleString('pt-BR');
+const K=localStorage.getItem('pd_k')||'';
+const COR={Preto:'#1b1b1b',Marrom:'#6b4a35',Branco:'#f2efe8',Azul:'#2f4a8a',Bege:'#d8c3a5',Vermelho:'#a33',Rosa:'#e9a7b8',Verde:'#3d6b4a'};
+let S={tab:'pedir',cat:null,q:{},ped:null,ent:'retirada',obs:'',erro:'',pin:localStorage.getItem('pd_pin')||'',adm:null};
+async function call(action,p={}){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action},p))});const j=await r.json();if(!j.ok)throw new Error(j.erro||'Erro');return j}
+function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+/* ---------- Pix copia e cola (BR Code) ---------- */
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+const tlv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+const semAc=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 ]/g,'').toUpperCase();
+function pixCode(cfg,valor,txid){if(!cfg||!cfg.pix)return'';const p=tlv('00','01')+tlv('26',tlv('00','br.gov.bcb.pix')+tlv('01',cfg.pix))+tlv('52','0000')+tlv('53','986')+tlv('54',(+valor).toFixed(2))+tlv('58','BR')+tlv('59',semAc(cfg.pixNome).slice(0,25)||'LOGARI')+tlv('60',semAc(cfg.pixCidade).slice(0,15)||'SAO PAULO')+tlv('62',tlv('05',semAc(txid).replace(/ /g,'').slice(0,25)||'***'))+'6304';return p+crc16(p)}
+function copiar(t,msg){navigator.clipboard.writeText(t).then(()=>toast(msg||'Copiado'),()=>toast('Não consegui copiar'))}
+/* ---------- cliente ---------- */
+const total=()=>Object.values(S.q).reduce((s,v)=>s+(+v||0),0);
+function setQ(sku,v){v=Math.max(0,Math.min(999,Math.floor(+v||0)));if(v)S.q[sku]=v;else delete S.q[sku];try{localStorage.setItem('pd_q',JSON.stringify(S.q))}catch(e){}desenhaBar();const i=document.getElementById('q_'+sku);if(i&&+i.value!==v){i.value=v||''}if(i)i.classList.toggle('tem',v>0)}
+function vPedir(){const C=S.cat;if(!C)return'<p class="load">Carregando as peças…</p>';if(!C.itens.length)return'<p class="empty">No momento não temos peças prontas. Volte mais tarde.</p>';
+ const g={};C.itens.forEach(x=>(g[x.modelo]=g[x.modelo]||[]).push(x));
+ return`<p class="mut">Escolha as peças e a quantidade. Cada peça sai por <b style="color:var(--gold)">${R(C.preco)}</b>.</p>`+Object.entries(g).map(([m,L])=>`<h2>${esc(m)}</h2><div class="card">${L.map(x=>`<div class="it"><span><b><span class="dot" style="background:${COR[x.cor]||'#888'}" aria-hidden="true"></span>${esc(x.cor)}</b><small>${esc(x.tam)}</small></span>
+ <span class="st"><button aria-label="Menos ${esc(m+' '+x.cor+' '+x.tam)}" onclick="setQ('${x.sku}',(S.q['${x.sku}']||0)-1)">−</button><input id="q_${x.sku}" class="${S.q[x.sku]?'tem':''}" inputmode="numeric" pattern="[0-9]*" aria-label="Quantidade ${esc(m+' '+x.cor+' '+x.tam)}" value="${S.q[x.sku]||''}" placeholder="0" oninput="setQ('${x.sku}',this.value)"><button aria-label="Mais ${esc(m+' '+x.cor+' '+x.tam)}" onclick="setQ('${x.sku}',(S.q['${x.sku}']||0)+1)">+</button></span></div>`).join('')}</div>`).join('')}
+function desenhaBar(){const b=$('#bar');if(S.tab!=='pedir'||!S.cat||K===''){b.innerHTML='';return}const n=total();b.innerHTML=`<div class="bar"><div class="in"><div class="tt"><b>${R(n*S.cat.preco)}</b><small>${N(n)} peça${n===1?'':'s'}</small></div><button class="btn" ${n?'':'disabled'} onclick="revisar()">Revisar pedido</button></div></div>`}
+function revisar(){const C=S.cat,it=C.itens.filter(x=>S.q[x.sku]);const n=total();
+ $('#sh').innerHTML=`<div class="sheet" onclick="if(event.target===this)fechar()"><div role="dialog" aria-label="Revisar pedido"><h2 style="margin-top:0">Seu pedido</h2>
+ <div class="card">${it.map(x=>`<div class="row"><span>${esc(x.modelo)} · ${esc(x.cor)} · ${esc(x.tam.slice(0,2))}</span><b>${N(S.q[x.sku])}</b></div>`).join('')}<div class="row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>${N(n)} peças × ${R(C.preco)}</span><b style="color:var(--gold)">${R(n*C.preco)}</b></div></div>
+ <h2>Como vai receber?</h2><div class="opt"><button class="${S.ent==='retirada'?'on':''}" aria-pressed="${S.ent==='retirada'}" onclick="S.ent='retirada';revisar()"><b>Retirada</b><small>Eu busco na Logari</small></button><button class="${S.ent==='uber'?'on':''}" aria-pressed="${S.ent==='uber'}" onclick="S.ent='uber';revisar()"><b>Uber ou 99</b><small>Eu chamo o motorista</small></button></div>
+ <label class="mut" for="obs">Observação (opcional)</label><textarea id="obs" oninput="S.obs=this.value">${esc(S.obs)}</textarea>
+ ${S.erro?`<p class="err" role="alert">${esc(S.erro)}</p>`:''}
+ <button class="btn full" id="env" onclick="enviar()">Enviar pedido · ${R(n*C.preco)}</button><button class="btn sec full" onclick="fechar()">Voltar</button></div></div>`}
+function fechar(){$('#sh').innerHTML='';S.erro=''}
+async function enviar(){const b=$('#env');b.disabled=true;b.textContent='Enviando…';try{const it=Object.entries(S.q).map(([sku,q])=>({sku,q}));const r=await call('cli_pedido',{k:K,itens:it,entrega:S.ent,obs:S.obs});
+  S.q={};S.obs='';S.erro='';localStorage.removeItem('pd_q');fechar();S.tab='meus';await carregarMeus();render();mostrarPix({id:r.id,total:r.total});
+ }catch(e){S.erro=e.message;revisar();carregarCat()}}
+function mostrarPix(p){const C=S.cat||{},code=pixCode(C.cfg,p.total,p.id);
+ $('#sh').innerHTML=`<div class="sheet" onclick="if(event.target===this)fechar()"><div role="dialog" aria-label="Pagamento"><h2 style="margin-top:0">Pedido ${esc(p.id)}</h2><p class="mut">Valor para pagar no Pix</p><p class="big">${R(p.total)}</p>
+ ${code?`<p class="mut">Pix copia e cola</p><div class="pix">${esc(code)}</div><button class="btn full" onclick="copiar('${code}','Código Pix copiado')">Copiar código Pix</button>${C.cfg.pix?`<p class="mut" style="margin-top:10px">Ou use a chave: <b style="color:var(--ink)">${esc(C.cfg.pix)}</b>${C.cfg.pixNome?' · '+esc(C.cfg.pixNome):''}</p>`:''}`:`<p class="mut">A Logari vai te mandar a chave Pix pelo WhatsApp.</p>`}
+ <button class="btn sec full" onclick="paguei('${p.id}')">Já paguei</button><button class="btn sec full" onclick="fechar()">Fechar</button></div></div>`}
+async function paguei(id){try{await call('cli_paguei',{k:K,id});fechar();toast('Avisamos a Logari. Assim que o Pix cair, o pedido anda.');await carregarMeus();render()}catch(e){toast(e.message)}}
+const PASSOS=['Pedido','Pago','Separando','Pronto','Entregue'];
+function passo(st){return{'Aguardando pagamento':0,'Pagamento informado':0,'Pago':1,'Separando':2,'Pronto':3,'Entregue':4}[st]??0}
+function vMeus(){const L=S.ped;if(!L)return'<p class="load">Carregando seus pedidos…</p>';if(!L.length)return'<p class="empty">Você ainda não fez pedidos por aqui.</p>';const C=S.cat||{cfg:{}};
+ return L.map(p=>{const k=passo(p.status),can=p.status==='Cancelado';const d=new Date(p.data);
+ let msg='';if(p.status==='Aguardando pagamento')msg=`<button class="btn full" onclick='mostrarPix(${JSON.stringify({id:p.id,total:p.total})})'>Pagar com Pix · ${R(p.total)}</button>`;
+ else if(p.status==='Pagamento informado')msg='<p class="mut">Pix informado. Estamos conferindo o pagamento.</p>';
+ else if(p.status==='Pronto')msg=p.entrega==='Uber/99'?`<p><b>Pedido pronto!</b> Pode chamar o Uber ou 99 para buscar em:</p><p class="mut">${esc(C.cfg.endereco||'endereço da Logari')}</p>${C.cfg.endereco?`<button class="btn sec full" onclick="copiar(${JSON.stringify(C.cfg.endereco).replace(/"/g,'&quot;')},'Endereço copiado')">Copiar endereço</button>`:''}`:`<p><b>Pedido pronto!</b> Pode vir buscar em:</p><p class="mut">${esc(C.cfg.endereco||'endereço da Logari')}</p>`;
+ return`<div class="card"><div class="row"><b>${esc(p.id)}</b><span class="pill ${can?'bad':p.status==='Entregue'?'ok':''}">${esc(p.status)}</span></div><p class="mut" style="margin:2px 0 0">${d.toLocaleDateString('pt-BR')} · ${N(p.pecas)} peças · ${R(p.total)} · ${esc(p.entrega)}</p>
+ ${can?'':`<div class="trail" role="list" aria-label="Andamento do pedido">${PASSOS.map((n,i)=>`<div role="listitem" class="${i<k||(i===k&&p.status!=='Aguardando pagamento'&&p.status!=='Pagamento informado')||p.status==='Entregue'?'done':i===k?'now':''}"><i>${i<k||p.status==='Entregue'?'✓':i+1}</i>${n}</div>`).join('')}</div>`}
+ <details><summary class="mut" style="cursor:pointer;min-height:32px">Ver peças</summary>${p.itens.map(x=>`<div class="row"><span>${esc(x.modelo)} · ${esc(x.cor)} · ${esc(String(x.tam).slice(0,2))}</span><span>${N(x.q)}</span></div>`).join('')}</details>${msg}</div>`}).join('')}
+async function carregarCat(){try{S.cat=await call('cli_catalogo',{k:K});const ok=new Set(S.cat.itens.map(x=>x.sku));Object.keys(S.q).forEach(s=>{if(!ok.has(s))delete S.q[s]})}catch(e){S.cat=null;S.fatal=e.message}render()}
+async function carregarMeus(){try{S.ped=(await call('cli_meus',{k:K})).pedidos}catch(e){S.ped=[]}}
+/* ---------- dono ---------- */
+async function admEntrar(){const p=$('#pin').value.trim();if(!p)return;try{const r=await call('adm_pedidos',{pin:p});S.pin=p;localStorage.setItem('pd_pin',p);S.adm=r;render()}catch(e){toast(e.message)}}
+async function admCarregar(){try{S.adm=await call('adm_pedidos',{pin:S.pin})}catch(e){if(/dono|PIN|tentativas/i.test(e.message)){S.pin='';localStorage.removeItem('pd_pin')}toast(e.message)}render()}
+async function admSt(id,st){if(st==='Entregue'&&!confirmar('Marcar como Entregue? As peças entram como venda no estoque.'))return;if(st==='Cancelado'&&!confirmar('Cancelar este pedido? As peças voltam a ficar disponíveis.'))return;
+ try{await call('adm_status',{pin:S.pin,id,status:st});toast('Pedido '+st.toLowerCase());admCarregar()}catch(e){toast(e.message)}}
+function confirmar(t){return window.confirm(t)}
+const PROX={'Aguardando pagamento':['Pago'],'Pagamento informado':['Pago'],'Pago':['Separando'],'Separando':['Pronto'],'Pronto':['Entregue']};
+function vAdm(){if(!S.pin||!S.adm)return`<div class="card"><h2 style="margin-top:0">Pedidos dos clientes</h2><p class="mut">Entre com o seu PIN do Estoque.</p><input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN"><button class="btn full" onclick="admEntrar()">Entrar</button></div>`;
+ const L=S.adm.pedidos,ab=L.filter(p=>!/Entregue|Cancelado/.test(p.status));
+ const card=p=>`<div class="card adm"><div class="row"><b>${esc(p.cli)} · ${esc(p.id)}</b><span class="pill ${p.status==='Cancelado'?'bad':p.status==='Entregue'?'ok':''}">${esc(p.status)}</span></div><p class="mut" style="margin:2px 0 6px">${new Date(p.data).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${N(p.pecas)} peças · ${R(p.total)} · ${esc(p.entrega)}</p>
+ ${p.itens.map(x=>`<div class="row"><span>${esc(x.modelo)} · ${esc(x.cor)} · ${esc(String(x.tam).slice(0,2))}</span><b>${N(x.q)}</b></div>`).join('')}${p.obs?`<p class="mut">Obs.: ${esc(p.obs)}</p>`:''}
+ ${/Entregue|Cancelado/.test(p.status)?'':`<div class="acts" style="margin-top:8px">${(PROX[p.status]||[]).map(s=>`<button class="btn" onclick="admSt('${p.id}','${s}')">Marcar ${s.toLowerCase()}</button>`).join('')}<button class="btn sec" onclick="admSt('${p.id}','Cancelado')">Cancelar</button></div>`}</div>`;
+ return`<div class="row" style="align-items:center"><h2 style="margin:0">Em aberto <span class="pill">${ab.length}</span></h2><button class="btn sec" style="min-height:44px" onclick="admCarregar()">Atualizar</button></div>${ab.map(card).join('')||'<p class="empty">Nenhum pedido em aberto.</p>'}
+ <h2>Últimos finalizados</h2>${L.filter(p=>/Entregue|Cancelado/.test(p.status)).slice(0,15).map(card).join('')||'<p class="empty">Nada ainda.</p>'}`}
+/* ---------- tela ---------- */
+function render(){const a=$('#app');
+ if(!K){a.innerHTML=`<header><img src="icon-192.png?v=1" alt=""><div><h1>Logari</h1><p>Pedidos de clientes</p></div></header>${vAdm()}`;desenhaBar();return}
+ if(S.fatal&&!S.cat){a.innerHTML=`<header><img src="icon-192.png?v=1" alt=""><div><h1>Logari</h1></div></header><p class="err">${esc(S.fatal)}</p>`;return}
+ a.innerHTML=`<header><img src="icon-192.png?v=1" alt=""><div><h1>Oi${S.cat?', '+esc(S.cat.cliente.split(' ')[0]):''}!</h1><p>Logari · peças prontas</p></div></header>
+ <div class="seg" role="tablist"><button role="tab" aria-selected="${S.tab==='pedir'}" class="${S.tab==='pedir'?'on':''}" onclick="S.tab='pedir';render()">Fazer pedido</button><button role="tab" aria-selected="${S.tab==='meus'}" class="${S.tab==='meus'?'on':''}" onclick="S.tab='meus';carregarMeus().then(render);render()">Meus pedidos</button></div>
+ ${S.tab==='pedir'?vPedir():vMeus()}`;desenhaBar()}
+try{S.q=JSON.parse(localStorage.getItem('pd_q')||'{}')}catch(e){}
+render();
+if(K){carregarCat();carregarMeus().then(render);setInterval(()=>{if(S.tab==='meus'&&!document.hidden)carregarMeus().then(render)},60000)}else if(S.pin)admCarregar();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
