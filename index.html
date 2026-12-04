@@ -91,6 +91,13 @@ textarea{width:100%;min-height:70px;border-radius:12px;border:1px solid var(--li
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{min-height:44px;padding:0 14px;font-size:14px}
 input.pin{width:100%;height:54px;border-radius:14px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:22px;letter-spacing:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.tbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;height:62px;border-radius:22px;background:rgba(34,31,27,.94);border:1px solid rgba(255,255,255,.08);display:flex;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:20}
+.tbar button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--mut);font:600 11px var(--fb);min-height:44px}
+.tbar button.on{color:var(--gold)}.tbar svg{width:22px;height:22px}.tbar .tbd{position:absolute;top:6px;left:calc(50% + 8px);background:#b5432c;color:#fff;border-radius:9px;font-size:11px;min-width:18px;padding:1px 5px}
+body.adm main,body.adm #app{padding-bottom:110px}
+.lgg{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.lgh{font:600 12px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 4px 6px}
+.lgg .lgi{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;width:100%;text-align:left;text-decoration:none}
+.lgg .lgi:first-child{border-top:0}.lgg .lgi>span{flex:1}.lgg .lgi>em{font-style:normal;color:var(--mut);font-size:14px}.lgg .lgi>i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-style:normal;background:#2a2419}.lgg .lgi.lgp>span{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -117,7 +124,7 @@ const P={
   const lgPeca=(modelo,hex,sz,extra)=>{const k=lgPecaKey(modelo),claro=lum(hex)>.55,fill=hex||'#3a3226';
     const st=claro?'#a8977a':'rgb(255 255 255/.72)',dob=claro?'rgb(0 0 0/.18)':'rgb(255 255 255/.22)';
     return `<span class="lg-ic${extra?' '+extra:''}" style="width:${sz||28}px;height:${sz||28}px" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="${fill}" stroke="${st}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${P[k].replace(/class="dob"/g,`fill="none" stroke="${dob}" stroke-width="1.3"`).replace(/class="fio"/g,`fill="none" stroke="${st}" stroke-width="1.3"`).replace(/class="bt"/g,`fill="${claro?'#a8977a':'#e8cf8f'}" stroke="none"`)}</g></svg></span>`};
-let S={dia:'',hora:'',tab:'pedir',cat:null,q:{},ped:null,ent:'retirada',obs:'',erro:'',pin:localStorage.getItem('pd_pin')||'',adm:null};
+let S={at:'ab',dia:'',hora:'',tab:'pedir',cat:null,q:{},ped:null,ent:'retirada',obs:'',erro:'',pin:localStorage.getItem('pd_pin')||'',adm:null};
 async function call(action,p={}){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action},p))});const j=await r.json();if(!j.ok)throw new Error(j.erro||'Erro');return j}
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 /* ---------- Pix copia e cola (BR Code) ---------- */
@@ -184,8 +191,16 @@ function vAdm(){if(!S.pin||!S.adm)return`<div class="card"><h2 style="margin-top
  const card=p=>`<div class="card adm"><div class="row"><b>${esc(p.cli)} · ${esc(p.id)}</b><span class="pill ${p.status==='Cancelado'?'bad':p.status==='Entregue'?'ok':''}">${esc(p.status)}</span></div><p class="mut" style="margin:2px 0 6px">${new Date(p.data).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${N(p.pecas)} peças · ${R(p.total)} · ${esc(p.entrega)}${p.sinc?' · <span class="sinc">salvando…</span>':''}</p>${p.agenda?`<p class="agl">${p.entrega==='Uber/99'?'Motorista':'Retirada'}: <b>${agTxt(p.agenda)}</b></p>`:''}
  ${p.itens.map(x=>`<div class="row"><span>${esc(x.modelo)} · ${esc(x.cor)} · ${esc(String(x.tam).slice(0,2))}</span><b>${N(x.q)}</b></div>`).join('')}${p.obs?`<p class="mut">Obs.: ${esc(p.obs)}</p>`:''}
  <div class="acts" style="margin-top:8px">${p.status==='Cancelado'?`<button class="btn sec can" onclick="pedeApagar('${p.id}',1)">Apagar pedido</button>`:`${(PROX[p.status]||[]).map(s=>`<button class="btn" onclick="admSt('${p.id}','${s}')">Marcar ${s.toLowerCase()}</button>`).join('')}<button class="btn sec" onclick="nota('${p.id}')">Nota do pedido</button>${p.status==='Entregue'?'':`<button class="btn sec can" onclick="admSt('${p.id}','Cancelado')">Cancelar pedido</button>`}`}</div>${p.status==='Cancelado'?'':vNf(p)}</div>`;
- return`<div class="row" style="align-items:center"><h2 style="margin:0">Em aberto <span class="pill">${ab.length}</span></h2><button class="btn sec" style="min-height:44px" onclick="admCarregar()">Atualizar</button></div>${ab.map(card).join('')||'<p class="empty">Nenhum pedido em aberto.</p>'}
- <h2>Últimos finalizados</h2>${L.filter(p=>/Entregue|Cancelado/.test(p.status)).slice(0,15).map(card).join('')||'<p class="empty">Nada ainda.</p>'}`}
+ const fin=L.filter(p=>/Entregue|Cancelado/.test(p.status));let h;
+ if(S.at==='mais')h=`<h2 style="margin:4px 0 10px">Mais</h2><div class="lgg"><a class="lgi" href="../estoque/"><i>📦</i><span>App Estoque</span><em>›</em></a></div>
+  <h3 class="lgh">Você</h3><div class="lgg"><div class="lgi"><i>👤</i><span>Dono</span><em>PIN do Estoque</em></div><button class="lgi lgp" onclick="admSair()"><i>↩︎</i><span>Sair deste celular</span></button></div>
+  <h3 class="lgh">Este app</h3><div class="lgg"><button class="lgi" onclick="lgAtualizar()"><i>⬇️</i><span>Atualizar o app</span><em>pedidos-v6</em></button></div>`;
+ else if(S.at==='fin')h=`<h2 style="margin:4px 0 10px">Finalizados <span class="pill">${fin.length}</span></h2>${fin.slice(0,30).map(card).join('')||'<p class="empty">Nada ainda.</p>'}`;
+ else h=`<div class="row" style="align-items:center"><h2 style="margin:0">Em aberto <span class="pill">${ab.length}</span></h2><button class="btn sec" style="min-height:44px" onclick="admCarregar()">Atualizar</button></div>${ab.map(card).join('')||'<p class="empty">Nenhum pedido em aberto.</p>'}`;
+ const tb=(k,n,ic,bd)=>`<button class="${S.at===k?'on':''}" aria-current="${S.at===k?'page':'false'}" onclick="S.at='${k}';render();scrollTo(0,0)"><svg viewBox="0 0 24 24" fill="currentColor">${ic}</svg>${n}${bd?`<span class="tbd">${bd}</span>`:''}</button>`;
+ return h+`<nav class="tbar">${tb('ab','Em aberto','<path d="M6 2h12v20l-6-3-6 3z"/>',ab.length)}${tb('fin','Finalizados','<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/>')}${tb('mais','Mais','<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>')}</nav>`}
+function admSair(){folha('Sair deste celular?','Para entrar de novo, use o PIN do Estoque.','Sair',()=>{localStorage.removeItem('pd_pin');S.pin='';S.adm=null;fechar();render()},1)}
+async function lgAtualizar(){try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}
 /* ---------- NF-e de verdade (anexada pelo dono) ---------- */
 function vNf(p){const L=p.nf||[];return`<div class="nf"><div class="row" style="align-items:center"><b>NF-e</b>${p.nfCarr?'<span class="sinc">enviando arquivo…</span>':''}</div>
  ${L.length?L.map(a=>`<div class="nfa"><span>${/xml/i.test(a.tipo+a.nome)?'XML':'PDF'}</span><em>${esc(a.nome)}</em><button aria-label="Remover ${esc(a.nome)}" onclick="nfRemover('${p.id}','${a.id}')">×</button></div>`).join(''):'<p class="mut" style="margin:4px 0 8px">Emita a nota no seu emissor e anexe aqui o PDF (DANFE) e o XML.</p>'}
@@ -219,7 +234,7 @@ async function nota(id){const p=S.adm.pedidos.find(x=>x.id===id);if(!p)return;to
  }catch(e){if(e.name!=='AbortError')toast(e.message)}}
 /* ---------- tela ---------- */
 function render(){const a=$('#app');
- if(!K){a.innerHTML=`<header><img src="icon-192.png?v=1" alt=""><div><h1>Logari</h1><p>Pedidos de clientes</p></div></header>${vAdm()}`;desenhaBar();return}
+ document.body.classList.toggle('adm',!K);if(!K){a.innerHTML=`<header><img src="icon-192.png?v=1" alt=""><div><h1>Logari</h1><p>Pedidos de clientes</p></div></header>${vAdm()}`;desenhaBar();return}
  if(S.fatal&&!S.cat){a.innerHTML=`<header><img src="icon-192.png?v=1" alt=""><div><h1>Logari</h1></div></header><p class="err">${esc(S.fatal)}</p>`;return}
  a.innerHTML=`<header><img src="icon-192.png?v=1" alt=""><div><h1>Oi${S.cat?', '+esc(S.cat.cliente.split(' ')[0]):''}!</h1><p>Logari · peças prontas</p></div></header>
  <div class="seg" role="tablist"><button role="tab" aria-selected="${S.tab==='pedir'}" class="${S.tab==='pedir'?'on':''}" onclick="S.tab='pedir';render()">Fazer pedido</button><button role="tab" aria-selected="${S.tab==='meus'}" class="${S.tab==='meus'?'on':''}" onclick="S.tab='meus';carregarMeus().then(render);render()">Meus pedidos</button></div>
