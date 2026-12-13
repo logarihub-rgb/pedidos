@@ -99,6 +99,10 @@ body.adm main,body.adm #app{padding-bottom:110px}
 .lgg .lgi{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;width:100%;text-align:left;text-decoration:none}
 .lgg .lgi:first-child{border-top:0}.lgg .lgi>span{flex:1}.lgg .lgi>em{font-style:normal;color:var(--mut);font-size:14px}.lgg .lgi>i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-style:normal;background:#2a2419}.lgg .lgi.lgp>span{color:var(--bad)}
 </style>
+<script>/* identifica este celular para a aba Segurança da Logari (13/12/2026) */
+function lgDev(){try{let d=localStorage.getItem('lg_dev');if(!d){d=((crypto.randomUUID&&crypto.randomUUID())||(Date.now().toString(36)+Math.random().toString(36).slice(2))).replace(/-/g,'').slice(0,24);localStorage.setItem('lg_dev',d)}return d}catch(e){return ''}}
+function lgAp(){const u=navigator.userAgent||'';return((/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?((u.match(/Android[^;]*;\s*([^;)]+)/)||[])[1]||'Android'):/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Outro')+(matchMedia('(display-mode: standalone)').matches?' · app':'')).slice(0,100)}
+</script>
 </head>
 <body>
 <div class="wrap" id="app"><p class="load">Carregando…</p></div>
@@ -125,7 +129,7 @@ const P={
     const st=claro?'#a8977a':'rgb(255 255 255/.72)',dob=claro?'rgb(0 0 0/.18)':'rgb(255 255 255/.22)';
     return `<span class="lg-ic${extra?' '+extra:''}" style="width:${sz||28}px;height:${sz||28}px" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="${fill}" stroke="${st}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${P[k].replace(/class="dob"/g,`fill="none" stroke="${dob}" stroke-width="1.3"`).replace(/class="fio"/g,`fill="none" stroke="${st}" stroke-width="1.3"`).replace(/class="bt"/g,`fill="${claro?'#a8977a':'#e8cf8f'}" stroke="none"`)}</g></svg></span>`};
 let S={at:'ab',dia:'',hora:'',tab:'pedir',cat:null,q:{},ped:null,ent:'retirada',obs:'',erro:'',pin:localStorage.getItem('pd_pin')||'',adm:null};
-async function call(action,p={}){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action},p))});const j=await r.json();if(!j.ok)throw new Error(j.erro||'Erro');return j}
+async function call(action,p={}){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action,dev:lgDev(),ap:lgAp()},p))});const j=await r.json();if(!j.ok)throw new Error(j.erro||'Erro');return j}
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 /* ---------- Pix copia e cola (BR Code) ---------- */
 function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
